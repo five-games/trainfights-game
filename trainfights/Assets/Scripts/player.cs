@@ -5,6 +5,8 @@ public class player : MonoBehaviour
     [Header("Movement")]
     public float speed = 5f;
     public float smoothTime = 0.1f;
+    public float acceleration = 130f;
+    public float deceleration = 160f;
     private Vector3 currentVelocity;
     private Vector3 moveInput;
 
@@ -56,8 +58,22 @@ public class player : MonoBehaviour
         rb.MoveRotation(yawRotation);
 
         Vector3 targetVelocity = yawRotation * moveInput * speed;
-        Vector3 smoothVelocity = Vector3.SmoothDamp(rb.linearVelocity, targetVelocity, ref currentVelocity, smoothTime);
-        smoothVelocity.y = rb.linearVelocity.y;
-        rb.linearVelocity = smoothVelocity;
+        Vector3 horizontalVelocity = rb.linearVelocity;
+        horizontalVelocity.y = 0f;
+
+        float rate;
+        if (moveInput.sqrMagnitude > 0f)
+        {
+            rate = acceleration;
+        }
+        else
+        {
+            rate = deceleration;
+        }
+        
+        Vector3 newVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, rate * Time.fixedDeltaTime);
+        
+        newVelocity.y = rb.linearVelocity.y;
+        rb.linearVelocity = newVelocity;
     }
 }

@@ -163,12 +163,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 744443af2c6d7034386117b9f73abbb7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  strength: 1
+  strength: 0.15
   stiffness: 100
-  damping: 10
-  maxOffset: 0.2
-  bobAmount: 0.17
-  bobSpeed: 7
+  damping: 20
+  maxOffset: 0.03
+  bobAmount: 0.03
+  bobSpeed: 12
   bobReturnSpeed: 11.5
 --- !u!1 &330585543
 GameObject:
@@ -702,8 +702,8 @@ MonoBehaviour:
         InputAction: {fileID: 0}
         Gain: 1
         LegacyInput: Mouse X
-        LegacyGain: 100
-        CancelDeltaTime: 0
+        LegacyGain: 1
+        CancelDeltaTime: 1
       InputValue: 0
       Driver:
         AccelTime: 0
@@ -715,8 +715,8 @@ MonoBehaviour:
         InputAction: {fileID: 0}
         Gain: 1
         LegacyInput: Mouse Y
-        LegacyGain: -100
-        CancelDeltaTime: 0
+        LegacyGain: -1
+        CancelDeltaTime: 1
       InputValue: 0
       Driver:
         AccelTime: 0
@@ -1120,7 +1120,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   speed: 13
-  smoothTime: 0.15
+  smoothTime: 0.05
   jumpVelocity: 3.52
   groundCheck: {fileID: 1059692300}
   ground:

@@ -12,6 +12,17 @@ public class FloatingCamera : MonoBehaviour
     public float bobAmount = 0.035f;
     public float bobSpeed = 7f;
     public float bobReturnSpeed = 8f;
+    public float bobStrength = 2.5f;     // celkova sila bobbingu
+    public float bobSideRatio = 0.5f;    // kolik z toho jde do stran
+
+    [Header("Landing")]
+    public float landStrength = 0.25f;
+    public float landStiffness = 150f;
+    public float landDamping = 14f;
+
+    private float fallSpeed;
+    private float landOffset;
+    private float landVelocity;
 
     private Vector3 restPosition;
     private Vector3 offset;
@@ -19,7 +30,7 @@ public class FloatingCamera : MonoBehaviour
     private Vector3 lastParentPosition;
 
     private float bobTimer;
-    private float currentBobOffset;
+    private float bobWeight;             // 0 = stojim, 1 = naplno jdu
 
     private Rigidbody parentRigidbody;
 
@@ -28,7 +39,10 @@ public class FloatingCamera : MonoBehaviour
         restPosition = transform.localPosition;
         lastParentPosition = transform.parent.position;
 
-        parentRigidbody = transform.parent.GetComponent<Rigidbody>();
+        // hlava ma Rigidbody nad sebou, ruce jsou pod kamerou, tak si ho vezmou od hrace
+        parentRigidbody = GetComponentInParent<Rigidbody>();
+        if (parentRigidbody == null)
+            parentRigidbody = FindFirstObjectByType<player>().GetComponent<Rigidbody>();
     }
 
     void LateUpdate()
@@ -57,31 +71,45 @@ public class FloatingCamera : MonoBehaviour
         bool isMoving = horizontalVelocity.sqrMagnitude > 0.01f;
 
         if (isMoving)
-        {
             bobTimer += Time.deltaTime * bobSpeed;
 
-            float targetBobOffset = Mathf.Sin(bobTimer) * bobAmount;
+        // plynuly nabeh pri rozejiti a dojezd pri zastaveni
+        float targetWeight = isMoving ? 1f : 0f;
+        bobWeight = Mathf.Lerp(bobWeight, targetWeight, bobReturnSpeed * Time.deltaTime);
 
-            currentBobOffset = Mathf.Lerp(
-                currentBobOffset,
-                targetBobOffset,
-                15f * Time.deltaTime
-            );
+        // nahoru/dolu jde dvakrat rychleji nez do stran = pohyb jako lezata osmicka
+        float bobSize = bobAmount * bobStrength * bobWeight;
+        float bobY = Mathf.Sin(bobTimer) * bobSize;
+        float bobX = Mathf.Cos(bobTimer * 0.5f) * bobSize * bobSideRatio;
+
+        //landing
+
+        float verticalVelocity = parentRigidbody.linearVelocity.y;
+
+        if (verticalVelocity < -1f)
+        {
+            // padani - nejvyssi rychlost padani
+            fallSpeed = Mathf.Min(fallSpeed, verticalVelocity);
         }
         else
         {
-            currentBobOffset = Mathf.Lerp(
-                currentBobOffset,
-                0f,
-                bobReturnSpeed * Time.deltaTime
-            );
-        }
+            if (fallSpeed < -3)
+            {
+                landVelocity = fallSpeed * landStrength;
+            }
 
-        // Floating + bobbing together
+            fallSpeed = 0f;
+        }
+        
+        float landForce = -landStiffness * landOffset - landDamping * landVelocity;
+        landVelocity += landForce * Time.deltaTime;
+        landOffset += landVelocity * Time.deltaTime;
+        
+        // Floating + bobbing + landing together
         transform.localPosition =
             restPosition
             + offset
-            + Vector3.up * currentBobOffset;
+            + new Vector3(bobX, bobY + landOffset, 0f);
 
         lastParentPosition = currentParentPosition;
     }
